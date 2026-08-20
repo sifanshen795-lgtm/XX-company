@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XX公司 · 驾驶舱</title>
+  <style>
+    :root {
+      --cyan: #00f2ff;
+      --violet: #bc67ff;
+      --text: #e6f4fb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 108%, rgba(20, 40, 120, 0.45), transparent 58%),
+        radial-gradient(ellipse 40% 30% at 18% 78%, rgba(120, 40, 220, 0.12), transparent 60%),
+        linear-gradient(180deg, #010a1e 0%, #000617 40%, #041030 100%);
+    }
+    .wrap { width: min(920px, 92vw); text-align: center; }
+    h1 {
+      font-size: 36px;
+      letter-spacing: 4px;
+      text-shadow: 0 0 16px rgba(0, 242, 255, 0.55);
+    }
+    p {
+      margin: 12px 0 36px;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: #8eb4c8;
+      text-transform: uppercase;
+    }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    a.card {
+      display: block;
+      padding: 42px 24px;
+      text-decoration: none;
+      color: inherit;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 242, 255, 0.35);
+      background: linear-gradient(180deg, rgba(0, 16, 40, 0.92), rgba(0, 8, 24, 0.96));
+      box-shadow: 0 0 22px rgba(0, 242, 255, 0.12);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    a.card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 242, 255, 0.75);
+      box-shadow: 0 0 28px rgba(0, 242, 255, 0.28);
+    }
+    a.card--violet {
+      border-color: rgba(188, 103, 255, 0.4);
+      box-shadow: 0 0 22px rgba(176, 38, 255, 0.12);
+    }
+    a.card--violet:hover {
+      border-color: rgba(188, 103, 255, 0.75);
+      box-shadow: 0 0 28px rgba(176, 38, 255, 0.28);
+    }
+    .card b { display: block; font-size: 22px; letter-spacing: 2px; }
+    .card span { display: block; margin-top: 10px; font-size: 12px; color: #8eb4c8; letter-spacing: 1.5px; }
+    @media (max-width: 720px) {
+      .cards { grid-template-columns: 1fr; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>XX公司 · 驾驶舱</h1>
+    <p>XX Company Command Center</p>
+    <div class="cards">
+      <a class="card" href="./XX公司生产驾驶舱.html">
+        <b>生产驾驶舱</b>
+        <span>Production Cockpit</span>
+      </a>
+      <a class="card card--violet" href="./XX公司质量驾驶舱.html">
+        <b>质量驾驶舱</b>
+        <span>Quality Command Center</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

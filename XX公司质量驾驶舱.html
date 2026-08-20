@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XX公司·质量驾驶舱</title>
+  <style>
+    :root {
+      --bg-base: #000617;
+      --bg-deep: #00040f;
+      --bg-panel: rgba(0, 10, 28, 0.88);
+      --bg-inset: rgba(0, 8, 22, 0.7);
+      --border: rgba(0, 198, 232, 0.18);
+      --border-strong: rgba(0, 212, 230, 0.35);
+      --glass-blur: blur(12px) saturate(1.25);
+      --neon-border: linear-gradient(135deg, rgba(0, 242, 255, 0.78), rgba(176, 38, 255, 0.55));
+      --float-shadow: 0 8px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --neon-glow: 0 0 14px rgba(0, 242, 255, 0.35), 0 0 28px rgba(176, 38, 255, 0.1), inset 0 0 0 1px rgba(0, 242, 255, 0.08);
+      --cyan: #00f2ff;
+      --cyan-soft: rgba(0, 242, 255, 0.12);
+      --cyan-glow: rgba(0, 242, 255, 0.72);
+      --magenta: #d18bff;
+      --violet: #bc67ff;
+      --warn: #ffb726;
+      --warn-soft: rgba(255, 183, 38, 0.14);
+      --danger: #ff3c48;
+      --danger-soft: rgba(255, 60, 72, 0.14);
+      --success: #22d36e;
+      --success-soft: rgba(34, 211, 110, 0.12);
+      --pending: #8aa3b8;
+      --text-primary: #e6f4fb;
+      --text-secondary: #8eb4c8;
+      --text-muted: #5a7c90;
+      --radius: 10px;
+      --gap: 10px;
+      --header-h: 76px;
+      --font-base: 15px;
+      --font-sans: "DIN Alternate", "JetBrains Mono", "Consolas", "PingFang SC", "Microsoft YaHei", monospace;
+      --font-mono: "JetBrains Mono", "DIN Alternate", Consolas, monospace;
+    }
+
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-width: 1280px;
+      width: 100vw;
+      height: 100vh;
+      font: 400 var(--font-base)/1.45 var(--font-mono);
+      color: var(--text-primary);
+      background: var(--bg-base);
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: 0.2px;
+    }
+
+    #starfield, #particles {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    #particles { mix-blend-mode: screen; }
+
+    .bg-blur-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 108%, rgba(20, 40, 120, 0.4), transparent 58%),
+        radial-gradient(ellipse 45% 35% at 72% 85%, rgba(0, 242, 255, 0.07), transparent 62%),
+        radial-gradient(ellipse 40% 30% at 18% 78%, rgba(120, 40, 220, 0.1), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 78% 18%, rgba(90, 30, 180, 0.1), transparent 65%),
+        linear-gradient(rgba(0, 242, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 242, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(180deg, #010a1e 0%, #000617 40%, #041030 100%);
+      background-size: auto, auto, auto, auto, 52px 52px, 52px 52px, auto;
+    }
+    .bg-blur-layer::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 30% 70%, rgba(176, 38, 255, 0.1), transparent 28%),
+        radial-gradient(circle at 62% 76%, rgba(0, 242, 255, 0.1), transparent 24%),
+        radial-gradient(circle at 48% 92%, rgba(0, 160, 220, 0.16), transparent 35%);
+      animation: nebula-drift 14s ease-in-out infinite alternate;
+      filter: blur(2px); opacity: 0.9;
+    }
+    .bg-blur-layer::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 242, 255, 0.04) 50%, transparent 100%);
+      background-size: 100% 220%;
+      animation: hud-scan 7.5s linear infinite;
+      opacity: 0.65; mix-blend-mode: screen;
+    }
+    @keyframes nebula-drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+      100% { transform: translate3d(1.5%, -1.2%, 0) scale(1.05); opacity: 1; }
+    }
+    @keyframes hud-scan {
+      0% { background-position: 0 -100%; }
+      100% { background-position: 0 200%; }
+    }
+
+    .scene-crosshair { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .scene-crosshair__h, .scene-crosshair__v { position: absolute; opacity: 0.5; }
+    .scene-crosshair__h {
+      top: 50%; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(0, 216, 232, 0.04) 20%, rgba(0, 216, 232, 0.14) 50%, rgba(0, 216, 232, 0.04) 80%, transparent 100%);
+    }
+    .scene-crosshair__v {
+      left: 50%; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 216, 232, 0.04) 20%, rgba(0, 216, 232, 0.14) 50%, rgba(0, 216, 232, 0.04) 80%, transparent 100%);
+    }
+    .scene-crosshair__ring {
+      position: absolute; top: 50%; left: 50%;
+      width: 180px; height: 180px; transform: translate(-50%, -50%);
+      border: 1px solid rgba(0, 216, 232, 0.1); border-radius: 50%;
+      box-shadow: 0 0 24px rgba(0, 216, 232, 0.04);
+    }
+    .scene-crosshair__ring::before, .scene-crosshair__ring::after {
+      content: ""; position: absolute; border-radius: 50%;
+      border: 1px dashed rgba(0, 216, 232, 0.07);
+    }
+    .scene-crosshair__ring::before { inset: -48px; }
+    .scene-crosshair__ring::after { inset: 28px; border-style: solid; border-color: rgba(0, 216, 232, 0.05); }
+    .scene-crosshair__tick {
+      position: absolute; top: 50%; left: 50%;
+      width: 260px; height: 260px; transform: translate(-50%, -50%);
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(0, 216, 232, 0.14) 0.5deg, transparent 1deg, transparent 89deg, rgba(0, 216, 232, 0.14) 89.5deg, transparent 90deg, transparent 179deg, rgba(0, 216, 232, 0.14) 179.5deg, transparent 180deg, transparent 269deg, rgba(0, 216, 232, 0.14) 269.5deg, transparent 270deg);
+      border-radius: 50%;
+      mask: radial-gradient(circle, transparent 62%, #000 63%, #000 68%, transparent 69%);
+      -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%, #000 68%, transparent 69%);
+      opacity: 0.55;
+    }
+
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -8%, rgba(90, 30, 200, 0.14), transparent),
+        radial-gradient(ellipse 55% 40% at 50% 100%, rgba(0, 180, 220, 0.14), transparent),
+        radial-gradient(ellipse 40% 30% at 92% 88%, rgba(176, 38, 255, 0.08), transparent);
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      animation: star-twinkle 4.8s ease-in-out infinite alternate;
+      background:
+        radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(1px 1px at 28% 48%, rgba(0, 242, 255, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 46% 18%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 63% 36%, rgba(0, 180, 220, 0.45), transparent),
+        radial-gradient(1px 1px at 78% 58%, rgba(0, 242, 255, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 85% 24%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 16% 76%, rgba(176, 38, 255, 0.35), transparent),
+        radial-gradient(1px 1px at 91% 82%, rgba(0, 242, 255, 0.4), transparent);
+    }
+    @keyframes star-twinkle {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    .dashboard {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    .dashboard-header {
+      height: var(--header-h);
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(1px 1px at 8% 28%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1px 1px at 22% 62%, rgba(255, 255, 255, 0.2), transparent),
+        radial-gradient(1px 1px at 76% 38%, rgba(0, 242, 255, 0.25), transparent),
+        radial-gradient(1px 1px at 91% 55%, rgba(255, 255, 255, 0.3), transparent),
+        radial-gradient(ellipse 70% 140% at 50% -20%, rgba(40, 20, 90, 0.4), transparent 65%),
+        #00050A;
+    }
+    .dashboard-header__glow-line {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      pointer-events: none; z-index: 4;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.95) 0%, rgba(168, 85, 247, 0.55) 12%, rgba(0, 242, 255, 0.35) 28%, rgba(0, 242, 255, 1) 50%, rgba(0, 242, 255, 0.35) 72%, rgba(168, 85, 247, 0.55) 88%, rgba(168, 85, 247, 0.95) 100%);
+      box-shadow: 0 0 8px rgba(0, 242, 255, 0.75), 0 0 18px rgba(0, 242, 255, 0.45), 0 0 24px rgba(168, 85, 247, 0.35);
+    }
+    .dashboard-header__brackets { position: absolute; inset: 0 0 6px; pointer-events: none; z-index: 1; }
+    .dashboard-header__bracket {
+      position: absolute; top: 54%; width: calc(50% - 220px); height: 32px;
+      transform: translateY(-50%); overflow: visible;
+    }
+    .dashboard-header__bracket--left { left: 20px; }
+    .dashboard-header__bracket--right { right: 20px; transform: translateY(-50%) scaleX(-1); }
+    .dashboard-header__bracket svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .dashboard-header__bracket path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .dashboard-header__bracket path:nth-child(1) {
+      stroke: rgba(0, 242, 255, 0.85); stroke-width: 1.5;
+      filter: drop-shadow(0 0 4px rgba(0, 242, 255, 0.8));
+    }
+    .dashboard-header__bracket path:nth-child(2) {
+      stroke: rgba(176, 38, 255, 0.45); stroke-width: 1;
+      filter: drop-shadow(0 0 3px rgba(176, 38, 255, 0.4));
+    }
+    .dashboard-header__center {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; position: relative; z-index: 2; padding-bottom: 2px;
+    }
+    .dashboard-header__title {
+      font-size: 28px; font-weight: 700; letter-spacing: 3px; color: #fff;
+      text-shadow: 0 0 8px rgba(0, 242, 255, 0.9), 0 0 18px rgba(0, 242, 255, 0.55), 0 0 36px rgba(176, 38, 255, 0.3);
+      line-height: 1.15;
+    }
+    .dashboard-header__subtitle {
+      font-size: 9px; color: #a8b8c8; letter-spacing: 3.5px;
+      font-family: var(--font-sans); margin-top: 6px; text-transform: uppercase;
+    }
+    .dashboard-header__side--left {
+      display: flex; align-items: center; gap: 12px; position: relative; z-index: 3;
+    }
+    .dashboard-header__side--right {
+      justify-self: end; display: flex; align-items: center; gap: 14px; position: relative; z-index: 3;
+    }
+    .dashboard-header__clock-wrap { text-align: right; }
+    .dashboard-header__clock {
+      font-family: var(--font-mono); font-size: 30px; font-weight: 700;
+      color: #00e5ff; letter-spacing: 1px; line-height: 1;
+      text-shadow: 0 0 10px rgba(0, 242, 255, 0.9), 0 0 22px rgba(0, 242, 255, 0.5);
+    }
+    .dashboard-header__date { margin-top: 5px; font-size: 12px; color: #c8d4e0; letter-spacing: 0.5px; }
+
+    .workshop-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      font-size: 13px; color: var(--text-secondary);
+      background: rgba(0, 216, 232, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(0, 216, 232, 0.18);
+      white-space: nowrap;
+    }
+    .workshop-tag__dot {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 211, 110, 0.85);
+      animation: dot-pulse 2s infinite;
+    }
+    @keyframes dot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    .btn {
+      border: none; background: rgba(0, 216, 232, 0.08); color: var(--cyan);
+      border-radius: 999px; padding: 5px 14px; cursor: pointer;
+      font: inherit; font-size: 13px;
+      box-shadow: inset 0 0 0 1px rgba(0, 216, 232, 0.18);
+    }
+    .btn--header-refresh {
+      flex-shrink: 0; min-width: 52px; height: 28px; padding: 0 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; letter-spacing: 1px; color: #00e5ff;
+      background: rgba(0, 20, 40, 0.55);
+      border: 1px solid rgba(0, 242, 255, 0.55);
+      box-shadow: 0 0 10px rgba(0, 242, 255, 0.25);
+    }
+
+    .dashboard-main {
+      flex: 1; min-height: 0; min-width: 0;
+      display: flex; flex-direction: column; gap: var(--gap);
+      padding: 8px 16px 12px; overflow: hidden;
+    }
+    .dashboard-content {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+      gap: var(--gap); min-width: 0; width: 100%; min-height: 0; flex: 1; overflow: hidden;
+    }
+    .dashboard-col-stack {
+      display: flex; flex-direction: column; gap: var(--gap);
+      flex: 1; min-width: 0; min-height: 0; overflow: hidden;
+    }
+    .dashboard-col-stack > .panel { flex: 1; min-height: 0; }
+    .dashboard-col-stack > .panel--primary { flex: 1.35; }
+    .dashboard-col-stack > .panel--secondary { flex: 0.95; }
+    .dashboard-col-stack--left > .panel--primary { flex: 1.2; }
+    .dashboard-col-stack--right > .panel--primary { flex: 1.15; }
+    .dashboard-col-stack > .metric-strip--inline { flex: 0 0 auto; min-height: unset; }
+
+    .panel {
+      background-color: #000a1c;
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid transparent; border-radius: var(--radius);
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden; position: relative;
+      box-shadow: var(--float-shadow), var(--neon-glow);
+      background-image: linear-gradient(180deg, rgba(0, 12, 32, 0.92), rgba(0, 8, 24, 0.96)), var(--neon-border);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      animation: tech-breathe 6s ease-in-out infinite;
+    }
+    .panel::before {
+      content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 18px;
+      border-top: 2px solid rgba(0, 242, 255, 0.9); border-left: 2px solid rgba(0, 242, 255, 0.9);
+      pointer-events: none; z-index: 3;
+      box-shadow: -1px -1px 14px rgba(0, 242, 255, 0.4);
+    }
+    .panel::after {
+      content: ""; position: absolute; bottom: 0; right: 0; width: 18px; height: 18px;
+      border-bottom: 2px solid rgba(176, 38, 255, 0.75); border-right: 2px solid rgba(176, 38, 255, 0.75);
+      pointer-events: none; z-index: 3;
+      box-shadow: 1px 1px 14px rgba(176, 38, 255, 0.4);
+    }
+    @keyframes tech-breathe {
+      0%, 100% { box-shadow: var(--float-shadow), 0 0 12px rgba(0, 242, 255, 0.12); }
+      50% { box-shadow: var(--float-shadow), 0 0 22px rgba(0, 242, 255, 0.22); }
+    }
+    .dashboard-col-stack > .panel:nth-child(2) { animation-delay: 0.7s; }
+    .dashboard-col-stack > .panel:nth-child(3) { animation-delay: 1.4s; }
+
+    .panel__header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 16px 8px; flex-shrink: 0; position: relative; z-index: 2;
+      border-bottom: 1px solid rgba(0, 216, 232, 0.08);
+      background: linear-gradient(90deg, rgba(0, 216, 232, 0.08), transparent 72%);
+      overflow: hidden;
+    }
+    .panel__header::after {
+      content: ""; position: absolute; top: 0; left: -40px; width: 40px; height: 1px;
+      background: linear-gradient(90deg, transparent, #fff, transparent);
+      filter: drop-shadow(0 0 6px var(--cyan));
+      animation: data-flow 3.6s linear infinite;
+    }
+    .dashboard-col-stack--left .panel:nth-child(2) .panel__header::after { animation-delay: 0.8s; }
+    .dashboard-col-stack--center .panel:nth-child(1) .panel__header::after { animation-delay: 1.2s; }
+    .dashboard-col-stack--right .panel:nth-child(1) .panel__header::after { animation-delay: 0.4s; }
+    .dashboard-col-stack--right .panel:nth-child(2) .panel__header::after { animation-delay: 1.6s; }
+    @keyframes data-flow { 0% { left: -40px; } 100% { left: 110%; } }
+
+    .panel__title {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 700; letter-spacing: 0.8px;
+      color: var(--cyan); text-shadow: 0 0 12px rgba(0, 229, 255, 0.5); white-space: nowrap;
+    }
+    .panel__title::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 8px var(--cyan-glow); flex-shrink: 0;
+    }
+    .panel--violet-title .panel__title { color: var(--magenta); text-shadow: 0 0 12px rgba(188, 103, 255, 0.5); }
+    .panel--violet-title .panel__title::before { background: var(--violet); box-shadow: 0 0 8px rgba(188, 103, 255, 0.72); }
+    .panel--twin .panel__title { font-size: 18px; }
+    .panel__header-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .panel__body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .panel--particle-decor .panel__body { position: relative; overflow: hidden; }
+    .panel--particle-decor .panel__body > :not(.panel-glow-particles) { position: relative; z-index: 1; }
+    .panel-glow-particles { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .panel-glow-particles canvas { width: 100%; height: 100%; display: block; }
+
+    .panel__body--has-bottom-wave { position: relative; }
+    .panel__body--has-bottom-wave::before {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
+      pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 80% at 20% 100%, rgba(0, 242, 255, 0.16), transparent 70%),
+        radial-gradient(ellipse 50% 70% at 72% 100%, rgba(176, 38, 255, 0.12), transparent 70%);
+      mask-image: linear-gradient(180deg, transparent, #000 55%);
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 55%);
+    }
+
+    .header-kpis { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-kpi {
+      display: inline-flex; align-items: baseline; gap: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(0, 216, 232, 0.05);
+      box-shadow: inset 0 0 0 1px rgba(0, 216, 232, 0.12);
+      white-space: nowrap; line-height: 1.2;
+    }
+    .header-kpi--danger { background: rgba(255, 60, 72, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 60, 72, 0.18); }
+    .header-kpi__label { font-size: 11px; color: var(--text-muted); }
+    .header-kpi__value { font: 700 14px/1 var(--font-mono); color: var(--text-primary); }
+    .header-kpi--danger .header-kpi__value { color: var(--danger); text-shadow: 0 0 6px rgba(255, 60, 72, 0.35); }
+    .header-kpi__unit { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .metric-strip--inline {
+      width: 100%; min-width: 0;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--gap); align-self: stretch;
+    }
+    .metric-strip--inline .metric-card {
+      min-width: 0; min-height: 84px; padding: 10px 12px;
+      display: flex; align-items: center; overflow: hidden;
+      background: linear-gradient(180deg, rgba(28, 58, 90, 0.72) 0%, rgba(8, 22, 42, 0.94) 100%);
+      border: 1px solid rgba(0, 242, 255, 0.42); border-radius: 12px;
+      box-shadow: 0 0 14px rgba(0, 242, 255, 0.14), inset 0 0 0 1px rgba(0, 242, 255, 0.1);
+    }
+    .metric-strip--inline .metric-card--violet {
+      border-color: rgba(188, 103, 255, 0.42);
+      box-shadow: 0 0 14px rgba(176, 38, 255, 0.14), inset 0 0 0 1px rgba(176, 38, 255, 0.1);
+    }
+    .metric-strip--inline .ring-gauge { width: 52px; height: 52px; margin-right: 10px; flex-shrink: 0; }
+    .metric-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+    .metric-card__label { font-size: 12px; color: rgba(220, 238, 248, 0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric-card__value-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .metric-card__value {
+      font: 700 22px/1.1 var(--font-mono); color: #fff; white-space: nowrap;
+      text-shadow: 0 0 10px rgba(0, 242, 255, 0.45), 0 0 20px rgba(0, 242, 255, 0.2);
+    }
+    .metric-card--violet .metric-card__value { text-shadow: 0 0 10px rgba(188, 103, 255, 0.5), 0 0 20px rgba(176, 38, 255, 0.25); }
+    .metric-card--danger .metric-card__value { color: var(--danger); text-shadow: 0 0 10px rgba(255, 60, 72, 0.55); }
+    .metric-card__unit { font-size: 13px; color: rgba(210, 228, 240, 0.9); font-weight: 600; margin-left: 2px; }
+    .metric-card__sub { font-size: 11px; color: rgba(150, 180, 200, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ring-gauge { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+    .ring-gauge__svg { width: 100%; height: 100%; display: block; }
+    .ring-gauge__track { fill: none; stroke: rgba(0, 216, 232, 0.1); stroke-width: 3; }
+    .ring-gauge__arc {
+      fill: none; stroke-width: 3.2; stroke-linecap: round;
+      transition: stroke-dashoffset 0.9s ease;
+      filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor);
+    }
+    .ring-gauge--violet .ring-gauge__track { stroke: rgba(176, 38, 255, 0.14); }
+    .ring-gauge__label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; }
+    .ring-gauge--cyan .ring-gauge__label { color: #00f2ff; text-shadow: 0 0 8px rgba(0, 242, 255, 0.75); }
+    .ring-gauge--violet .ring-gauge__label { color: #d18bff; text-shadow: 0 0 8px rgba(188, 103, 255, 0.75); }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px 3px 7px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+    }
+    .status-badge__dot { width: 5px; height: 5px; border-radius: 50%; }
+    .status-badge--pending { color: var(--pending); background: rgba(122, 155, 180, 0.14); }
+    .status-badge--pending .status-badge__dot { background: var(--pending); }
+    .status-badge--running { color: var(--cyan); background: var(--cyan-soft); }
+    .status-badge--running .status-badge__dot { background: var(--cyan); box-shadow: 0 0 6px rgba(0, 242, 255, 0.7); }
+    .status-badge--done { color: var(--success); background: var(--success-soft); }
+    .status-badge--done .status-badge__dot { background: var(--success); box-shadow: 0 0 8px rgba(34, 211, 110, 0.8); }
+    .status-badge--warn { color: var(--warn); background: var(--warn-soft); }
+    .status-badge--warn .status-badge__dot { background: var(--warn); box-shadow: 0 0 6px rgba(255, 183, 38, 0.7); }
+    .status-badge--danger { color: var(--danger); background: var(--danger-soft); }
+    .status-badge--danger .status-badge__dot { background: var(--danger); box-shadow: 0 0 6px rgba(255, 60, 72, 0.75); }
+
+    .type-chip {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 4px;
+      font-size: 11px; letter-spacing: 0.4px; white-space: nowrap;
+    }
+    .type-chip--iqc { color: var(--cyan); background: rgba(0, 242, 255, 0.1); }
+    .type-chip--ipqc { color: #7ad4ff; background: rgba(90, 180, 255, 0.12); }
+    .type-chip--fqc { color: var(--magenta); background: rgba(188, 103, 255, 0.12); }
+    .type-chip--oqc { color: #22d36e; background: rgba(34, 211, 110, 0.12); }
+
+    .scroll-list { overflow: hidden; position: relative; flex: 1; min-height: 0; }
+    .scroll-list__track { display: flex; flex-direction: column; will-change: transform; }
+    .scroll-list--active .scroll-list__track { animation: scroll-vertical var(--scroll-duration, 18s) linear infinite; }
+    .scroll-list--active:hover .scroll-list__track { animation-play-state: paused; }
+    .scroll-list__chunk { display: flex; flex-direction: column; flex-shrink: 0; }
+    @keyframes scroll-vertical { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+    .empty-state { padding: 20px 16px; text-align: center; color: var(--text-muted); }
+
+    .list-body { padding: 8px 12px 10px; gap: 0; }
+    .list-row {
+      padding: 8px 10px; margin-bottom: 6px; border-radius: 8px;
+      border: 1px solid rgba(0, 242, 255, 0.12);
+      background: rgba(2, 10, 24, 0.55);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .list-row:hover { background: rgba(0, 242, 255, 0.05); box-shadow: 0 0 12px rgba(0, 242, 255, 0.1); }
+    .list-row--fail { border-color: rgba(255, 60, 72, 0.32); }
+    .list-row__top { display: flex; align-items: center; gap: 8px; min-width: 0; margin-bottom: 4px; }
+    .list-row__id { flex: 1; min-width: 0; font-size: 13px; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list-row__time { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .list-row__meta {
+      font-size: 12px; color: var(--text-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .list-row__meta b { color: var(--text-primary); font-weight: 600; }
+
+    .prod-grid {
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 8px; padding: 10px 12px; height: 100%; min-height: 0;
+    }
+    .prod-card {
+      display: flex; flex-direction: column; justify-content: center; gap: 5px;
+      padding: 8px 10px; min-height: 0;
+      background: rgba(0, 16, 36, 0.55);
+      border: 1px solid rgba(0, 242, 255, 0.14); border-radius: 8px;
+    }
+    .prod-card--warn { border-color: rgba(255, 183, 38, 0.4); }
+    .prod-card__top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .prod-card__name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .prod-card__rate { font: 700 16px/1 var(--font-mono); color: var(--cyan); text-shadow: 0 0 8px rgba(0, 242, 255, 0.5); }
+    .prod-card--warn .prod-card__rate { color: var(--warn); text-shadow: 0 0 8px rgba(255, 183, 38, 0.45); }
+    .prod-card__sub { font-size: 11px; color: var(--text-muted); }
+    .prod-card .progress-bar { height: 6px; }
+
+    .progress-card--packaging {
+      padding: 9px 11px; margin: 0 0 8px; border-radius: 8px;
+      border: 1px solid rgba(0, 242, 255, 0.14);
+      background: rgba(2, 10, 24, 0.55);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .progress-card--packaging:hover { background: rgba(0, 242, 255, 0.05); box-shadow: 0 0 12px rgba(0, 242, 255, 0.1); }
+    .progress-card__top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; min-width: 0; }
+    .progress-card__task { font-family: var(--font-mono); font-size: 13px; color: var(--cyan); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-card__pct { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--cyan); text-shadow: 0 0 12px rgba(0, 242, 255, 0.75); white-space: nowrap; }
+    .progress-card__ratio { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 3px; }
+    .progress-card__inline { font-size: 13px; color: var(--text-secondary); margin-bottom: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-card__inline b { color: var(--text-primary); font-weight: 600; }
+
+    .progress-bar {
+      height: 8px; background: rgba(0, 20, 40, 0.55); border-radius: 999px; overflow: hidden; position: relative;
+      box-shadow: inset 0 0 0 1px rgba(0, 242, 255, 0.18), 0 0 10px rgba(176, 38, 255, 0.1);
+    }
+    .progress-bar__fill {
+      height: 100%; border-radius: 999px; position: relative; overflow: hidden;
+      background: linear-gradient(90deg, #004d66 0%, #00a8c8 42%, #00f2ff 100%);
+      background-size: 200% 100%; animation: glow-flow 2.5s linear infinite;
+      box-shadow: 0 0 10px rgba(0, 180, 220, 0.7), 0 0 22px rgba(0, 242, 255, 0.55);
+    }
+    .progress-bar__fill--violet {
+      background: linear-gradient(90deg, #3d1266 0%, #8a2be2 45%, #d18bff 100%);
+      background-size: 200% 100%;
+      box-shadow: 0 0 10px rgba(176, 38, 255, 0.7), 0 0 22px rgba(188, 103, 255, 0.5);
+    }
+    .progress-bar__fill:not(.progress-bar__fill--idle)::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+      animation: progress-shimmer 1.6s linear infinite; pointer-events: none;
+    }
+    .progress-bar__fill:not(.progress-bar__fill--idle)::after {
+      content: ""; position: absolute; right: 1px; top: 50%; transform: translateY(-50%);
+      width: 6px; height: 6px; border-radius: 50%; background: #fff;
+      animation: neon-pulse 1.8s ease-in-out infinite;
+      box-shadow: 0 0 8px #00f2ff, 0 0 14px rgba(0, 242, 255, 0.85); pointer-events: none;
+    }
+    .progress-bar__fill--idle { background: rgba(40, 70, 100, 0.28); box-shadow: none; animation: none; width: 0 !important; }
+    .progress-bar__fill--idle::before, .progress-bar__fill--idle::after { display: none; }
+    @keyframes glow-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    @keyframes progress-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(230%); } }
+    @keyframes neon-pulse {
+      0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+      50% { opacity: 0.75; transform: translateY(-50%) scale(1.2); }
+    }
+
+    .ctrl-tab {
+      padding: 4px 10px; border-radius: 4px; font-size: 12px; font-family: inherit;
+      border: 1px solid rgba(0, 242, 255, 0.22); background: rgba(0, 20, 48, 0.55);
+      color: var(--text-muted); cursor: pointer;
+    }
+    .ctrl-tab:hover { color: var(--text-secondary); border-color: var(--border-strong); }
+    .ctrl-tab.is-active {
+      background: rgba(0, 242, 255, 0.14); border-color: rgba(0, 242, 255, 0.65);
+      color: var(--cyan); box-shadow: 0 0 12px rgba(0, 242, 255, 0.25);
+    }
+
+    #panel-spc .panel__body {
+      padding: 8px 12px 10px; gap: 8px;
+      background: linear-gradient(180deg, rgba(0, 8, 24, 0.5), rgba(0, 4, 14, 0.35));
+    }
+    .spc-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0; font-size: 12px; color: var(--text-secondary);
+    }
+    .spc-meta b { color: var(--cyan); font-weight: 700; }
+    .spc-cpk { display: flex; gap: 8px; }
+    .spc-cpk span {
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(0, 216, 232, 0.06); box-shadow: inset 0 0 0 1px rgba(0, 216, 232, 0.14);
+    }
+    .spc-cpk em { font-style: normal; color: var(--text-muted); margin-right: 4px; }
+    .spc-chart-block {
+      position: relative; flex: 1; min-height: 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      padding: 7px; background: rgba(0, 6, 18, 0.55);
+      border: 1px solid rgba(0, 242, 255, 0.32); border-radius: 10px;
+      box-shadow: inset 0 0 32px rgba(0, 242, 255, 0.05);
+    }
+    .spc-chart-block::before, .spc-chart-block::after {
+      content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; z-index: 2;
+    }
+    .spc-chart-block::before {
+      top: 4px; left: 4px;
+      border-top: 2px solid rgba(0, 242, 255, 0.85); border-left: 2px solid rgba(0, 242, 255, 0.85);
+    }
+    .spc-chart-block::after {
+      bottom: 4px; right: 4px;
+      border-bottom: 2px solid rgba(188, 103, 255, 0.7); border-right: 2px solid rgba(188, 103, 255, 0.7);
+    }
+    .spc-chart-head {
+      display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: rgba(142, 180, 200, 0.9);
+      margin-bottom: 4px; flex-shrink: 0;
+    }
+    .spc-limits-bar {
+      display: flex; flex-wrap: wrap; gap: 5px 14px;
+      font-family: var(--font-mono); font-size: 12px;
+      padding: 4px 10px; border-radius: 4px;
+      background: rgba(0, 8, 20, 0.65); border: 1px solid rgba(0, 242, 255, 0.18);
+    }
+    .spc-limit-item { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+    .spc-limit-item em { font-style: normal; font-size: 11px; opacity: 0.75; }
+    .spc-limit-item--spec { color: #ff4d4d; text-shadow: 0 0 8px rgba(255, 60, 60, 0.55); }
+    .spc-limit-item--control { color: #ffd54a; text-shadow: 0 0 8px rgba(255, 213, 74, 0.45); }
+    .spc-limit-item--center { color: #00f2ff; text-shadow: 0 0 8px rgba(0, 242, 255, 0.35); }
+    .spc-chart-box {
+      position: relative; flex: 1; min-height: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0, 242, 255, 0.06), transparent 70%), rgba(0, 2, 10, 0.75);
+      border: 1px solid rgba(0, 242, 255, 0.2); border-radius: 8px; overflow: hidden;
+    }
+    .spc-chart-box svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; overflow: hidden; }
+
+    .exc-detail-row {
+      padding: 7px 9px; margin-bottom: 6px; border-radius: 6px;
+      border: 1px solid rgba(0, 242, 255, 0.1); background: rgba(2, 10, 24, 0.55);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .exc-detail-row:hover { background: rgba(0, 242, 255, 0.06); box-shadow: 0 0 10px rgba(0, 242, 255, 0.08); }
+    .exc-detail-row--oos { border-color: rgba(255, 60, 72, 0.3); }
+    .exc-detail-row--oos:hover { background: rgba(255, 60, 72, 0.06); }
+    .exc-detail-row__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .exc-detail-row__id { flex: 1; min-width: 0; font-size: 12px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .exc-detail-row__time { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .exc-detail-row__grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px;
+      margin-top: 5px; font-size: 11px; color: var(--text-secondary);
+    }
+    .exc-detail-row__grid em { font-style: normal; color: var(--text-muted); margin-right: 4px; }
+    .exc-detail-row__grid .is-danger { color: var(--danger); text-shadow: 0 0 8px rgba(255, 60, 72, 0.45); }
+    .alarm-type-badge {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 4px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+    }
+    .alarm-type-badge--oos {
+      color: #ff7a88; background: rgba(255, 60, 72, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(255, 60, 72, 0.4);
+    }
+    .alarm-type-badge--ooc {
+      color: #ffc94a; background: rgba(255, 183, 38, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(255, 183, 38, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="bg-blur-layer" aria-hidden="true"></div>
+  <div class="scene-crosshair" aria-hidden="true">
+    <div class="scene-crosshair__h"></div>
+    <div class="scene-crosshair__v"></div>
+    <div class="scene-crosshair__ring"></div>
+    <div class="scene-crosshair__tick"></div>
+  </div>
+
+  <div class="dashboard">
+    <header class="dashboard-header">
+      <div class="dashboard-header__brackets" aria-hidden="true">
+        <div class="dashboard-header__bracket dashboard-header__bracket--left">
+          <svg viewBox="0 0 500 32" preserveAspectRatio="none">
+            <path d="M0 10 L330 10 L348 22 L500 22"/>
+            <path d="M0 17 L305 17 L318 24 L500 24"/>
+          </svg>
+        </div>
+        <div class="dashboard-header__bracket dashboard-header__bracket--right">
+          <svg viewBox="0 0 500 32" preserveAspectRatio="none">
+            <path d="M0 10 L330 10 L348 22 L500 22"/>
+            <path d="M0 17 L305 17 L318 24 L500 24"/>
+          </svg>
+        </div>
+      </div>
+      <div class="dashboard-header__glow-line" aria-hidden="true"></div>
+      <div class="dashboard-header__side--left">
+        <span class="workshop-tag"><span class="workshop-tag__dot"></span>全厂质量 · 光刻材料</span>
+      </div>
+      <div class="dashboard-header__center">
+        <div class="dashboard-header__title">XX公司·质量驾驶舱</div>
+        <div class="dashboard-header__subtitle">XX COMPANY · QUALITY COMMAND CENTER</div>
+      </div>
+      <div class="dashboard-header__side--right">
+        <button class="btn btn--header-refresh" type="button" id="btn-refresh">刷新</button>
+        <div class="dashboard-header__clock-wrap">
+          <div class="dashboard-header__clock" id="live-clock">00:00:00</div>
+          <div class="dashboard-header__date" id="live-date">----/--/--</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <div class="dashboard-content">
+        <div class="dashboard-col-stack dashboard-col-stack--left">
+          <section class="panel panel--primary panel--particle-decor">
+            <div class="panel__header">
+              <div class="panel__title">来料检验 IQC</div>
+              <div class="panel__header-right"><div class="header-kpis" id="iqc-summary"></div></div>
+            </div>
+            <div class="panel__body list-body panel__body--has-bottom-wave">
+              <div class="panel-glow-particles"><canvas></canvas></div>
+              <div class="scroll-list" id="iqc-list"></div>
+            </div>
+          </section>
+          <section class="panel panel--secondary panel--particle-decor">
+            <div class="panel__header">
+              <div class="panel__title">产品线合格率</div>
+              <div class="panel__header-right"><span class="panel__extra" style="font-size:12px;color:var(--text-muted)">本月累计 · 目标 ≥ 99%</span></div>
+            </div>
+            <div class="panel__body">
+              <div class="panel-glow-particles"><canvas></canvas></div>
+              <div class="prod-grid" id="prod-grid"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dashboard-col-stack dashboard-col-stack--center">
+          <div class="metric-strip metric-strip--inline" id="kpi-strip"></div>
+          <section class="panel panel--primary panel--twin panel--particle-decor" id="panel-spc">
+            <div class="panel__header">
+              <div class="panel__title">SPC 控制图</div>
+              <div class="panel__header-right" id="spc-tabs"></div>
+            </div>
+            <div class="panel__body">
+              <div class="panel-glow-particles"><canvas></canvas></div>
+              <div class="spc-meta">
+                <div id="spc-meta-text">—</div>
+                <div class="spc-cpk" id="spc-cpk"></div>
+              </div>
+              <div class="spc-chart-block">
+                <div class="spc-chart-head">
+                  <span id="spc-chart-title-1">单值图 I-Chart</span>
+                  <div class="spc-limits-bar" id="spc-limits-1"></div>
+                </div>
+                <div class="spc-chart-box"><svg id="spc-svg-1" viewBox="0 0 318 92" preserveAspectRatio="none"></svg></div>
+              </div>
+              <div class="spc-chart-block">
+                <div class="spc-chart-head">
+                  <span id="spc-chart-title-2">移动极差 MR-Chart</span>
+                  <div class="spc-limits-bar" id="spc-limits-2"></div>
+                </div>
+                <div class="spc-chart-box"><svg id="spc-svg-2" viewBox="0 0 318 92" preserveAspectRatio="none"></svg></div>
+              </div>
+            </div>
+          </section>
+          <section class="panel panel--secondary panel--particle-decor">
+            <div class="panel__header">
+              <div class="panel__title">检验批次进度</div>
+              <div class="panel__header-right"><div class="header-kpis" id="batch-summary"></div></div>
+            </div>
+            <div class="panel__body list-body panel__body--has-bottom-wave">
+              <div class="panel-glow-particles"><canvas></canvas></div>
+              <div class="scroll-list" id="batch-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dashboard-col-stack dashboard-col-stack--right">
+          <section class="panel panel--primary panel--violet-title panel--particle-decor">
+            <div class="panel__header">
+              <div class="panel__title">出厂放行 OQC</div>
+              <div class="panel__header-right"><div class="header-kpis" id="oqc-summary"></div></div>
+            </div>
+            <div class="panel__body list-body panel__body--has-bottom-wave">
+              <div class="panel-glow-particles"><canvas></canvas></div>
+              <div class="scroll-list" id="oqc-list"></div>
+            </div>
+          </section>
+          <section class="panel panel--secondary panel--violet-title panel--particle-decor">
+            <div class="panel__header">
+              <div class="panel__title">待处理 OOS / OOC</div>
+              <div class="panel__header-right"><div class="header-kpis" id="exc-summary"></div></div>
+            </div>
+            <div class="panel__body list-body">
+              <div class="panel-glow-particles"><canvas></canvas></div>
+              <div class="scroll-list" id="exc-list"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const KPI = {
+      fpy: 99.2, fpyDone: 126, fpyPlan: 127,
+      iqc: 98.6, iqcPass: 72, iqcTotal: 73,
+      oos: 6, oosCount: 4, oocCount: 2, stale: 1,
+      release: 96.8, released: 91, due: 94
+    };
+
+    const PRODUCTS = [
+      { name: "SOC", full: "碳膜涂层", site: "福建泓光", rate: 99.4, cpk: 1.52 },
+      { name: "BARC", full: "底部抗反射涂层", site: "安徽恒坤", rate: 99.1, cpk: 1.41 },
+      { name: "KrF 光刻胶", full: "KrF Photoresist", site: "福建泓光", rate: 98.8, cpk: 1.28 },
+      { name: "i-Line 光刻胶", full: "i-Line PR", site: "安徽恒坤", rate: 99.6, cpk: 1.61 },
+      { name: "ArF 浸没式", full: "ArF Immersion PR", site: "福建泓光", rate: 99.0, cpk: 1.35 },
+      { name: "SiARC", full: "含硅抗反射涂层", site: "安徽恒坤", rate: 98.9, cpk: 1.31 }
+    ];
+
+    const IQC_LIST = [
+      { id: "IQC-260819-018", material: "PAG 光酸产生剂", batch: "PAG-2608-441", supplier: "引进料", status: "running", statusLabel: "检验中", time: "08-19 14:22", result: "" },
+      { id: "IQC-260819-017", material: "PGMEA 溶剂", batch: "SOL-2608-118", supplier: "外购电子级溶剂", status: "running", statusLabel: "检验中", time: "08-19 13:40", result: "" },
+      { id: "IQC-260819-016", material: "KrF 树脂", batch: "RES-2608-072", supplier: "福建泓光内转", status: "pending", statusLabel: "待检", time: "08-19 12:15", result: "" },
+      { id: "IQC-260819-015", material: "ArF 树脂", batch: "ARF-R-260817", supplier: "福建泓光内转", status: "done", statusLabel: "合格", time: "08-19 11:08", result: "pass" },
+      { id: "IQC-260819-014", material: "SOC 交联剂", batch: "SOC-XL-260816", supplier: "福建泓光内转", status: "warn", statusLabel: "待复测", time: "08-19 10:36", result: "hold" },
+      { id: "IQC-260819-013", material: "BARC 交联剂", batch: "XL-2608-029", supplier: "安徽恒坤内转", status: "done", statusLabel: "合格", time: "08-19 09:50", result: "pass" },
+      { id: "IQC-260819-012", material: "i-Line 感光剂", batch: "DNQ-2608-055", supplier: "引进料", status: "done", statusLabel: "合格", time: "08-19 09:12", result: "pass" },
+      { id: "IQC-260819-011", material: "过滤芯 0.05μm", batch: "FLT-2608-088", supplier: "洁净耗材", status: "danger", statusLabel: "不合格", time: "08-19 08:44", result: "fail" },
+      { id: "IQC-260818-044", material: "SOC 单体", batch: "SOC-M-260815", supplier: "福建泓光内转", status: "done", statusLabel: "合格", time: "08-18 21:16", result: "pass" },
+      { id: "IQC-260818-041", material: "稀释剂 PGME", batch: "PGME-2608-019", supplier: "外购电子级溶剂", status: "done", statusLabel: "合格", time: "08-18 19:02", result: "pass" }
+    ];
+
+    const BATCHES = [
+      { id: "QC-KR-260819-07", product: "KrF 光刻胶 HK-K248", batch: "HK-K248-260819A", type: "fqc", typeLabel: "FQC", site: "福建泓光", done: 11, plan: 14, status: "running", statusLabel: "检验中" },
+      { id: "QC-SOC-260819-05", product: "SOC HK-S100", batch: "HK-S100-260819B", type: "ipqc", typeLabel: "IPQC", site: "福建泓光", done: 6, plan: 8, status: "running", statusLabel: "过程检" },
+      { id: "QC-ARF-260819-04", product: "ArF 浸没式 HK-A193", batch: "HK-A193-260819A", type: "fqc", typeLabel: "FQC", site: "福建泓光", done: 9, plan: 10, status: "running", statusLabel: "成品全检" },
+      { id: "QC-BARC-260819-03", product: "BARC HK-B220", batch: "HK-B220-260818C", type: "oqc", typeLabel: "OQC", site: "安徽恒坤", done: 7, plan: 8, status: "warn", statusLabel: "待放行" },
+      { id: "QC-IL-260819-02", product: "i-Line HK-I365", batch: "HK-I365-260818A", type: "fqc", typeLabel: "FQC", site: "安徽恒坤", done: 12, plan: 12, status: "done", statusLabel: "已完成" },
+      { id: "QC-SI-260819-01", product: "SiARC HK-SA80", batch: "HK-SA80-260818B", type: "fqc", typeLabel: "FQC", site: "安徽恒坤", done: 5, plan: 9, status: "running", statusLabel: "金属杂质" },
+      { id: "QC-KR-260818-19", product: "KrF 光刻胶 HK-K193", batch: "HK-K193-260818A", type: "ipqc", typeLabel: "IPQC", site: "福建泓光", done: 8, plan: 8, status: "done", statusLabel: "已完成" },
+      { id: "QC-SOC-260818-16", product: "SOC HK-S100", batch: "HK-S100-260818A", type: "oqc", typeLabel: "OQC", site: "福建泓光", done: 8, plan: 8, status: "done", statusLabel: "已放行" }
+    ];
+
+    const OQC_LIST = [
+      { id: "REL-260819-028", product: "SOC HK-S100", batch: "HK-S100-260817A", customer: "12吋 NAND 客户", due: "08-19 18:00", status: "running", statusLabel: "待放行" },
+      { id: "REL-260819-027", product: "ArF 浸没式 HK-A193", batch: "HK-A193-260816C", customer: "逻辑先进制程客户", due: "08-19 17:30", status: "running", statusLabel: "COA 审核" },
+      { id: "REL-260819-026", product: "KrF HK-K248", batch: "HK-K248-260816B", customer: "逻辑 90nm 客户", due: "08-19 16:00", status: "warn", statusLabel: "超窗口" },
+      { id: "REL-260819-025", product: "BARC HK-B220", batch: "HK-B220-260815A", customer: "12吋 NAND 客户", due: "08-19 15:40", status: "done", statusLabel: "已放行" },
+      { id: "REL-260819-024", product: "i-Line HK-I365", batch: "HK-I365-260815B", customer: "先进封装客户", due: "08-19 14:20", status: "done", statusLabel: "已放行" },
+      { id: "REL-260819-023", product: "SiARC HK-SA80", batch: "HK-SA80-260814A", customer: "12吋 NAND 客户", due: "08-19 12:00", status: "done", statusLabel: "已放行" },
+      { id: "REL-260818-061", product: "BARC HK-B220", batch: "HK-B220-260814B", customer: "3D NAND 客户", due: "08-18 22:00", status: "done", statusLabel: "已放行" },
+      { id: "REL-260818-058", product: "SOC HK-S100", batch: "HK-S100-260814C", customer: "DRAM 客户", due: "08-18 20:30", status: "done", statusLabel: "已放行" }
+    ];
+
+    const EXC_LIST = [
+      { id: "OOS-260819-06", type: "OOS", product: "过滤芯 0.05μm", item: "气泡点 / 完整性", value: "未通过", limit: "须通过", site: "福建泓光", time: "14:44", status: "pending", statusLabel: "待处理", stale: false },
+      { id: "OOS-260819-05", type: "OOS", product: "KrF HK-K248", item: "粘度 @25℃", value: "12.92 cP", limit: "USL 12.80 cP", site: "福建泓光", time: "13:18", status: "running", statusLabel: "评审中", stale: false },
+      { id: "OOC-260819-04", type: "OOC", product: "BARC HK-B220", item: "Fe 金属杂质", value: "0.97 ppb", limit: "UCL 0.88 ppb", site: "安徽恒坤", time: "11:52", status: "running", statusLabel: "复测中", stale: false },
+      { id: "OOS-260819-03", type: "OOS", product: "ArF HK-A193", item: "水分", value: "180 ppm", limit: "USL 100 ppm", site: "福建泓光", time: "10:36", status: "pending", statusLabel: "待处理", stale: false },
+      { id: "OOC-260818-12", type: "OOC", product: "SOC HK-S100", item: "颗粒 ≥0.2μm", value: "27 pcs/ml", limit: "UCL 22 pcs/ml", site: "福建泓光", time: "08-18 22:10", status: "running", statusLabel: "过滤排查", stale: true },
+      { id: "OOS-260818-09", type: "OOS", product: "KrF HK-K193", item: "膜厚均匀性", value: "1.8%", limit: "USL 1.5%", site: "福建泓光", time: "08-18 16:40", status: "pending", statusLabel: "待闭环", stale: false }
+    ];
+
+    const SPC_TABS = [
+      { key: "vis", label: "KrF 粘度" },
+      { key: "metal", label: "Fe 杂质" },
+      { key: "particle", label: "SOC 颗粒" },
+      { key: "solid", label: "ArF 固含量" }
+    ];
+
+    const SPC = {
+      vis: {
+        title: "福建泓光 · KrF HK-K248 · 粘度 @25℃",
+        item: "粘度", unit: "cP", cpk: 1.28, ppk: 1.19, n: 25,
+        iChart: {
+          values: [12.38, 12.41, 12.36, 12.44, 12.40, 12.47, 12.39, 12.43, 12.51, 12.42, 12.37, 12.45, 12.48, 12.41, 12.55, 12.46, 12.40, 12.49, 12.92, 12.44, 12.39, 12.43, 12.47, 12.41, 12.45],
+          limits: { usl: 12.80, ucl: 12.68, cl: 12.44, lcl: 12.20, lsl: 12.10 }
+        },
+        mrChart: {
+          values: [0.03, 0.05, 0.08, 0.04, 0.07, 0.08, 0.04, 0.08, 0.09, 0.05, 0.08, 0.03, 0.07, 0.14, 0.09, 0.06, 0.09, 0.43, 0.48, 0.05, 0.04, 0.04, 0.06, 0.04],
+          limits: { ucl: 0.28, cl: 0.08, lcl: 0 }
+        }
+      },
+      metal: {
+        title: "安徽恒坤 · BARC HK-B220 · Fe",
+        item: "Fe", unit: "ppb", cpk: 1.41, ppk: 1.33, n: 25,
+        iChart: {
+          values: [0.52, 0.48, 0.55, 0.51, 0.47, 0.58, 0.50, 0.53, 0.61, 0.49, 0.54, 0.57, 0.50, 0.46, 0.59, 0.52, 0.97, 0.63, 0.55, 0.51, 0.48, 0.54, 0.50, 0.53, 0.49],
+          limits: { usl: 1.00, ucl: 0.88, cl: 0.54, lcl: 0.20, lsl: 0 }
+        },
+        mrChart: {
+          values: [0.04, 0.07, 0.04, 0.04, 0.11, 0.08, 0.03, 0.08, 0.12, 0.05, 0.03, 0.07, 0.04, 0.13, 0.07, 0.45, 0.34, 0.08, 0.04, 0.03, 0.06, 0.04, 0.03, 0.04],
+          limits: { ucl: 0.32, cl: 0.10, lcl: 0 }
+        }
+      },
+      particle: {
+        title: "福建泓光 · SOC HK-S100 · 颗粒 ≥0.2μm",
+        item: "颗粒", unit: "pcs/ml", cpk: 1.36, ppk: 1.22, n: 25,
+        iChart: {
+          values: [11, 9, 13, 10, 12, 8, 14, 11, 10, 15, 12, 9, 13, 11, 16, 10, 12, 27, 14, 11, 9, 12, 10, 13, 11],
+          limits: { usl: 30, ucl: 22, cl: 12, lcl: 2, lsl: 0 }
+        },
+        mrChart: {
+          values: [2, 4, 3, 2, 4, 6, 3, 1, 5, 3, 3, 4, 2, 5, 6, 2, 15, 13, 3, 2, 3, 2, 3, 2],
+          limits: { ucl: 12, cl: 4, lcl: 0 }
+        }
+      },
+      solid: {
+        title: "福建泓光 · ArF 浸没式 HK-A193 · 固含量",
+        item: "固含量", unit: "%", cpk: 1.35, ppk: 1.28, n: 25,
+        iChart: {
+          values: [4.12, 4.15, 4.10, 4.18, 4.14, 4.16, 4.11, 4.17, 4.13, 4.19, 4.15, 4.12, 4.18, 4.10, 4.16, 4.14, 4.17, 4.13, 4.11, 4.18, 4.14, 4.16, 4.20, 4.12, 4.15],
+          limits: { usl: 4.40, ucl: 4.28, cl: 4.15, lcl: 4.02, lsl: 3.90 }
+        },
+        mrChart: {
+          values: [0.03, 0.05, 0.08, 0.04, 0.02, 0.05, 0.06, 0.04, 0.06, 0.04, 0.03, 0.06, 0.08, 0.06, 0.02, 0.03, 0.04, 0.02, 0.07, 0.04, 0.02, 0.04, 0.08, 0.03],
+          limits: { ucl: 0.14, cl: 0.04, lcl: 0 }
+        }
+      }
+    };
+
+    let currentSpc = "vis";
+
+    function statusBadge(status, label) {
+      return '<span class="status-badge status-badge--' + status + '"><span class="status-badge__dot"></span>' + label + '</span>';
+    }
+    function typeChip(type, label) {
+      return '<span class="type-chip type-chip--' + type + '">' + label + '</span>';
+    }
+    function alarmTypeBadge(type) {
+      const cls = type === "OOS" ? "oos" : "ooc";
+      return '<span class="alarm-type-badge alarm-type-badge--' + cls + '">' + type + '</span>';
+    }
+    function headerKpisHtml(stats) {
+      return stats.map(function (s) {
+        return '<span class="header-kpi' + (s.danger ? ' header-kpi--danger' : '') + '">' +
+          '<span class="header-kpi__label">' + s.label + '</span>' +
+          '<span class="header-kpi__value">' + s.value + '</span>' +
+          (s.unit ? '<span class="header-kpi__unit">' + s.unit + '</span>' : '') +
+        '</span>';
+      }).join('');
+    }
+    function ringGauge(pct, theme, icon) {
+      const r = 26;
+      const c = 2 * Math.PI * r;
+      const safe = Math.min(100, Math.max(0, pct));
+      const offset = c * (1 - safe / 100);
+      const isViolet = theme === "violet";
+      const stroke = isViolet ? "#bc67ff" : "#00f2ff";
+      const tickMajor = isViolet ? "rgba(188,103,255,0.55)" : "rgba(0,242,255,0.55)";
+      const tickMinor = isViolet ? "rgba(188,103,255,0.22)" : "rgba(0,242,255,0.22)";
+      let ticks = "";
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2 - Math.PI / 2;
+        const major = i % 5 === 0;
+        const inner = r - (major ? 5 : 3);
+        const outer = r + (major ? 2.5 : 1.5);
+        ticks += '<line x1="' + (32 + Math.cos(a) * inner) + '" y1="' + (32 + Math.sin(a) * inner) + '" x2="' + (32 + Math.cos(a) * outer) + '" y2="' + (32 + Math.sin(a) * outer) + '" stroke="' + (major ? tickMajor : tickMinor) + '" stroke-width="' + (major ? 1.2 : 0.6) + '"/>';
+      }
+      return '<div class="ring-gauge ring-gauge--' + theme + '"><svg class="ring-gauge__svg" viewBox="0 0 64 64" aria-hidden="true">' + ticks +
+        '<circle class="ring-gauge__track" cx="32" cy="32" r="' + r + '"/>' +
+        '<circle class="ring-gauge__arc" cx="32" cy="32" r="' + r + '" stroke="' + stroke + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '"/>' +
+      '</svg><span class="ring-gauge__label">' + icon + '</span></div>';
+    }
+    function setScrollList(el, html) {
+      el._scrollHtml = html;
+      el.classList.remove('scroll-list--active');
+      if (!html || !html.trim()) {
+        el.innerHTML = '<div class="empty-state">暂无数据</div>';
+        return;
+      }
+      el.innerHTML = '<div class="scroll-list__track"><div class="scroll-list__chunk">' + html + '</div></div>';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          const track = el.querySelector('.scroll-list__track');
+          const chunk = el.querySelector('.scroll-list__chunk');
+          if (!track || !chunk) return;
+          const overflow = chunk.offsetHeight > el.clientHeight + 2;
+          track.querySelectorAll('[aria-hidden]').forEach(function (n) { n.remove(); });
+          if (!overflow) return;
+          const clone = chunk.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          track.appendChild(clone);
+          track.style.setProperty('--scroll-duration', Math.max(12, Math.min(40, chunk.offsetHeight / 22)) + 's');
+          el.classList.add('scroll-list--active');
+        });
+      });
+    }
+    function refreshScrollLists() {
+      document.querySelectorAll('.scroll-list').forEach(function (el) {
+        if (el._scrollHtml !== undefined) setScrollList(el, el._scrollHtml);
+      });
+    }
+    function calcPct(done, plan) {
+      if (!plan) return 0;
+      return Math.min(100, Math.round(done / plan * 100));
+    }
+    function fmtLimit(v) {
+      if (v == null) return v;
+      if (Math.abs(v) >= 100 || (Math.abs(v) >= 1 && v % 1 === 0)) return String(v);
+      if (Math.abs(v) >= 10) return v.toFixed(2);
+      if (Math.abs(v) >= 1) return v.toFixed(2);
+      if (Math.abs(v) >= 0.01) return v.toFixed(2);
+      return v.toFixed(4);
+    }
+
+    function renderKpi() {
+      const kpis = [
+        { label: "批次一次合格率", value: KPI.fpy.toFixed(1), unit: "%", sub: "今日 " + KPI.fpyDone + "/" + KPI.fpyPlan + " 批 · 目标 ≥ 99%", gauge: KPI.fpy, icon: "◎", theme: "cyan" },
+        { label: "来料检验合格率", value: KPI.iqc.toFixed(1), unit: "%", sub: "今日 IQC " + KPI.iqcPass + "/" + KPI.iqcTotal + " 批 · 目标 ≥ 98%", gauge: KPI.iqc, icon: "◆", theme: "cyan" },
+        { label: "OOS / OOC 待处理", value: String(KPI.oos), unit: "条", sub: KPI.oosCount + " OOS · " + KPI.oocCount + " OOC · 超 24h " + KPI.stale + " 条", gauge: Math.max(12, 100 - KPI.oos * 10), icon: "!", theme: "violet", danger: true },
+        { label: "批次放行及时率", value: KPI.release.toFixed(1), unit: "%", sub: "今日已放行 " + KPI.released + "/" + KPI.due + " 批 · 目标 ≥ 95%", gauge: KPI.release, icon: "▣", theme: "violet" }
+      ];
+      document.getElementById('kpi-strip').innerHTML = kpis.map(function (kpi) {
+        return '<div class="metric-card metric-card--' + kpi.theme + (kpi.danger ? ' metric-card--danger' : '') + '">' +
+          ringGauge(kpi.gauge, kpi.theme, kpi.icon) +
+          '<div class="metric-card__body">' +
+            '<div class="metric-card__label">' + kpi.label + '</div>' +
+            '<div class="metric-card__value-row"><div class="metric-card__value">' + kpi.value + '<span class="metric-card__unit">' + kpi.unit + '</span></div></div>' +
+            '<div class="metric-card__sub">' + kpi.sub + '</div>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function renderIqc() {
+      const running = IQC_LIST.filter(function (d) { return d.status === "running" || d.status === "pending"; }).length;
+      const fail = IQC_LIST.filter(function (d) { return d.result === "fail"; }).length;
+      document.getElementById('iqc-summary').innerHTML = headerKpisHtml([
+        { label: "在检", value: running, unit: "单" },
+        { label: "不合格", value: fail, unit: "单", danger: fail > 0 }
+      ]);
+      setScrollList(document.getElementById('iqc-list'), IQC_LIST.map(function (item) {
+        return '<div class="list-row' + (item.result === "fail" ? ' list-row--fail' : '') + '">' +
+          '<div class="list-row__top">' + statusBadge(item.status, item.statusLabel) +
+          '<span class="list-row__id">' + item.id + '</span>' +
+          '<span class="list-row__time">' + item.time + '</span></div>' +
+          '<div class="list-row__meta"><b>' + item.material + '</b> · ' + item.batch + ' · ' + item.supplier + '</div></div>';
+      }).join(''));
+    }
+
+    function renderProducts() {
+      document.getElementById('prod-grid').innerHTML = PRODUCTS.map(function (p) {
+        const warn = p.rate < 99;
+        return '<div class="prod-card' + (warn ? ' prod-card--warn' : '') + '">' +
+          '<div class="prod-card__top"><span class="prod-card__name">' + p.name + '</span>' +
+          '<span class="prod-card__rate">' + p.rate.toFixed(1) + '%</span></div>' +
+          '<div class="prod-card__sub">' + p.site + ' · Cpk ' + p.cpk.toFixed(2) + '</div>' +
+          '<div class="progress-bar"><div class="progress-bar__fill' + (warn ? ' progress-bar__fill--violet' : '') + '" style="width:' + p.rate + '%"></div></div></div>';
+      }).join('');
+    }
+
+    function renderBatches() {
+      const running = BATCHES.filter(function (b) { return b.status === "running" || b.status === "warn"; }).length;
+      document.getElementById('batch-summary').innerHTML = headerKpisHtml([
+        { label: "在检", value: running, unit: "批" },
+        { label: "今日", value: BATCHES.length, unit: "批" }
+      ]);
+      setScrollList(document.getElementById('batch-list'), BATCHES.map(function (item) {
+        const pct = calcPct(item.done, item.plan);
+        const fillCls = pct > 0 ? (item.type === "oqc" || item.status === "warn" ? ' progress-bar__fill--violet' : '') : ' progress-bar__fill--idle';
+        return '<div class="progress-card--packaging">' +
+          '<div class="progress-card__top">' + statusBadge(item.status, item.statusLabel) + typeChip(item.type, item.typeLabel) +
+          '<span class="progress-card__task">' + item.id + '</span>' +
+          '<span class="progress-card__pct">' + pct + '%<span class="progress-card__ratio">(' + item.done + '/' + item.plan + ')</span></span></div>' +
+          '<div class="progress-card__inline"><b>' + item.product + '</b> · ' + item.batch + ' · ' + item.site + '</div>' +
+          '<div class="progress-bar"><div class="progress-bar__fill' + fillCls + '" style="width:' + pct + '%"></div></div></div>';
+      }).join(''));
+    }
+
+    function renderOqc() {
+      const pending = OQC_LIST.filter(function (d) { return d.status !== "done"; }).length;
+      const late = OQC_LIST.filter(function (d) { return d.status === "warn"; }).length;
+      document.getElementById('oqc-summary').innerHTML = headerKpisHtml([
+        { label: "待放行", value: pending, unit: "批" },
+        { label: "超窗口", value: late, unit: "批", danger: late > 0 }
+      ]);
+      setScrollList(document.getElementById('oqc-list'), OQC_LIST.map(function (item) {
+        return '<div class="list-row' + (item.status === "warn" ? ' list-row--fail' : '') + '">' +
+          '<div class="list-row__top">' + statusBadge(item.status, item.statusLabel) +
+          '<span class="list-row__id">' + item.id + '</span>' +
+          '<span class="list-row__time">' + item.due + '</span></div>' +
+          '<div class="list-row__meta"><b>' + item.product + '</b> · ' + item.batch + ' · ' + item.customer + '</div></div>';
+      }).join(''));
+    }
+
+    function renderExc() {
+      document.getElementById('exc-summary').innerHTML = headerKpisHtml([
+        { label: "OOS", value: KPI.oosCount, unit: "条", danger: true },
+        { label: "OOC", value: KPI.oocCount, unit: "条" }
+      ]);
+      setScrollList(document.getElementById('exc-list'), EXC_LIST.map(function (item) {
+        return '<div class="exc-detail-row' + (item.type === "OOS" ? ' exc-detail-row--oos' : '') + '">' +
+          '<div class="exc-detail-row__top">' + alarmTypeBadge(item.type) +
+          statusBadge(item.status === "pending" ? "danger" : item.status, item.statusLabel) +
+          '<span class="exc-detail-row__id">' + item.product + ' · ' + item.item + '</span>' +
+          '<span class="exc-detail-row__time">' + item.time + '</span></div>' +
+          '<div class="exc-detail-row__grid">' +
+            '<span><em>实测</em><span class="is-danger">' + item.value + '</span></span>' +
+            '<span><em>限值</em>' + item.limit + '</span>' +
+            '<span><em>基地</em>' + item.site + '</span>' +
+            '<span><em>单号</em>' + item.id + '</span></div></div>';
+      }).join(''));
+    }
+
+    function pathToArea(pathD, bottomY) {
+      const pts = pathD.match(/[\d.]+,[\d.]+/g) || [];
+      if (pts.length < 2) return '';
+      const first = pts[0].split(',');
+      const last = pts[pts.length - 1].split(',');
+      return pathD + ' L' + last[0] + ',' + bottomY + ' L' + first[0] + ',' + bottomY + ' Z';
+    }
+    function spcChartDefs(svgId, plotL, plotDataR, plotT, plotB) {
+      const id = svgId.replace(/-/g, '');
+      return '<defs>' +
+        '<linearGradient id="' + id + '-area" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="rgba(0,242,255,0.55)"/>' +
+          '<stop offset="55%" stop-color="rgba(0,180,255,0.18)"/>' +
+          '<stop offset="100%" stop-color="rgba(0,100,200,0)"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + '-line" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#00f2ff"/><stop offset="50%" stop-color="#6ffcff"/><stop offset="100%" stop-color="#00c8ff"/>' +
+        '</linearGradient>' +
+        '<filter id="' + id + '-line-glow" x="-30%" y="-30%" width="160%" height="160%">' +
+          '<feGaussianBlur stdDeviation="2.8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+        '</filter>' +
+        '<clipPath id="clip-' + svgId + '"><rect x="' + plotL + '" y="' + plotT + '" width="' + (plotDataR - plotL) + '" height="' + (plotB - plotT) + '"/></clipPath>' +
+        '<clipPath id="clipview-' + svgId + '"><rect x="0" y="0" width="318" height="92" rx="2"/></clipPath></defs>';
+    }
+    function spcGridLines(x1, x2, y1, y2) {
+      let g = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = y1 + (y2 - y1) * (i / 4);
+        g += '<line x1="' + x1 + '" y1="' + y.toFixed(1) + '" x2="' + x2 + '" y2="' + y.toFixed(1) + '" stroke="rgba(0,242,255,0.07)" stroke-width="0.8"/>';
+      }
+      for (let i = 0; i <= 6; i++) {
+        const x = x1 + (x2 - x1) * (i / 6);
+        g += '<line x1="' + x.toFixed(1) + '" y1="' + y1 + '" x2="' + x.toFixed(1) + '" y2="' + y2 + '" stroke="rgba(0,242,255,0.05)" stroke-width="0.8"/>';
+      }
+      return g;
+    }
+    function spcValuesToPath(values, plotL, plotR, scaleY) {
+      if (!values.length) return '';
+      const step = values.length > 1 ? (plotR - plotL) / (values.length - 1) : 0;
+      return values.map(function (v, i) {
+        return (i === 0 ? 'M ' : ' L ') + (plotL + step * i).toFixed(1) + ',' + scaleY(v).toFixed(1);
+      }).join('');
+    }
+    function spcBuildScale(values, limits, plotT, plotB) {
+      const nums = values.slice();
+      ['usl', 'ucl', 'cl', 'lcl', 'lsl'].forEach(function (key) {
+        if (limits[key] != null) nums.push(limits[key]);
+      });
+      const min = Math.min.apply(null, nums);
+      const max = Math.max.apply(null, nums);
+      const pad = (max - min) * 0.12 || 8;
+      const yMin = min - pad;
+      const yMax = max + pad;
+      return function (v) { return plotB - ((v - yMin) / (yMax - yMin)) * (plotB - plotT); };
+    }
+    function renderSpcLimitsBar(elId, limits) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const items = [];
+      function addItem(label, value, cls) {
+        if (value == null) return;
+        items.push('<span class="spc-limit-item ' + cls + '"><em>' + label + '</em>' + fmtLimit(value) + '</span>');
+      }
+      addItem('USL', limits.usl, 'spc-limit-item--spec');
+      addItem('UCL', limits.ucl, 'spc-limit-item--control');
+      addItem('CL', limits.cl, 'spc-limit-item--center');
+      addItem('LCL', limits.lcl, 'spc-limit-item--control');
+      addItem('LSL', limits.lsl, 'spc-limit-item--spec');
+      el.innerHTML = items.join('');
+    }
+    function renderSpcChart(svgId, values, limits) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const plotL = 8, plotDataR = 252, plotLineR = 268, plotT = 6, plotB = 80;
+      const labelX = 272;
+      const id = svgId.replace(/-/g, '');
+      const scaleY = spcBuildScale(values, limits, plotT, plotB);
+      const pathD = spcValuesToPath(values, plotL, plotDataR, scaleY);
+      let html = spcChartDefs(svgId, plotL, plotDataR, plotT, plotB);
+      html += '<g clip-path="url(#clipview-' + svgId + ')">' + spcGridLines(plotL, plotLineR, plotT, plotB);
+      html += '<g clip-path="url(#clip-' + svgId + ')">';
+      html += '<path d="' + pathToArea(pathD, plotB) + '" fill="url(#' + id + '-area)" opacity="0.75"/>';
+      html += '<path d="' + pathD + '" fill="none" stroke="url(#' + id + '-line)" stroke-width="2" filter="url(#' + id + '-line-glow)" stroke-linecap="round" stroke-linejoin="round"/>';
+      const step = values.length > 1 ? (plotDataR - plotL) / (values.length - 1) : 0;
+      values.forEach(function (v, i) {
+        const cx = plotL + step * i;
+        const cy = scaleY(v);
+        const oos = (limits.usl != null && v > limits.usl) || (limits.lsl != null && v < limits.lsl) || (limits.ucl != null && v > limits.ucl) || (limits.lcl != null && v < limits.lcl);
+        const fill = oos ? '#ff3c48' : '#00f2ff';
+        html += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + (oos ? 'rgba(255,60,72,0.25)' : 'rgba(0,242,255,0.18)') + '"/>';
+        html += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="2.2" fill="#ffffff" opacity="0.95"/>';
+        html += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="1.3" fill="' + fill + '"/>';
+      });
+      html += '</g>';
+      function limitLine(y, type, label) {
+        if (y == null || limits[type] == null) return '';
+        var stroke = type === 'cl' ? '#00f2ff' : (type === 'ucl' || type === 'lcl' ? '#ffd54a' : '#ff4444');
+        var width = type === 'cl' ? 1.2 : 1.6;
+        var yStr = y.toFixed(1);
+        return '<line x1="' + plotL + '" y1="' + yStr + '" x2="' + plotLineR + '" y2="' + yStr + '" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linecap="round"/>' +
+          '<rect x="' + (labelX - 2) + '" y="' + (y - 6).toFixed(1) + '" width="44" height="12" rx="2" fill="rgba(0,6,18,0.88)" stroke="rgba(0,242,255,0.12)"/>' +
+          '<text x="' + labelX + '" y="' + yStr + '" fill="' + stroke + '" font-size="11" font-weight="700" font-family="Consolas,monospace" dominant-baseline="middle">' + label + '</text>';
+      }
+      html += '<line x1="' + plotLineR + '" y1="' + plotT + '" x2="' + plotLineR + '" y2="' + plotB + '" stroke="rgba(0,242,255,0.12)" stroke-width="1"/>';
+      html += '<g class="spc-limit-lines">';
+      ['usl', 'ucl', 'cl', 'lcl', 'lsl'].forEach(function (key) {
+        if (limits[key] == null) return;
+        html += limitLine(scaleY(limits[key]), key, key.toUpperCase());
+      });
+      html += '</g></g>';
+      svg.innerHTML = html;
+    }
+
+    function renderSpc() {
+      const cfg = SPC[currentSpc];
+      document.getElementById('spc-tabs').innerHTML = SPC_TABS.map(function (t) {
+        return '<button class="ctrl-tab' + (t.key === currentSpc ? ' is-active' : '') + '" data-spc-tab="' + t.key + '" type="button">' + t.label + '</button>';
+      }).join('');
+      document.getElementById('spc-meta-text').innerHTML = cfg.title + ' · n=<b>' + cfg.n + '</b>';
+      document.getElementById('spc-cpk').innerHTML =
+        '<span><em>Cpk</em>' + cfg.cpk.toFixed(2) + '</span>' +
+        '<span><em>Ppk</em>' + cfg.ppk.toFixed(2) + '</span>';
+      document.getElementById('spc-chart-title-1').textContent = cfg.item + ' 单值图 · ' + cfg.unit;
+      document.getElementById('spc-chart-title-2').textContent = cfg.item + ' 移动极差 MR · ' + cfg.unit;
+      renderSpcLimitsBar('spc-limits-1', cfg.iChart.limits);
+      renderSpcLimitsBar('spc-limits-2', cfg.mrChart.limits);
+      renderSpcChart('spc-svg-1', cfg.iChart.values, cfg.iChart.limits);
+      renderSpcChart('spc-svg-2', cfg.mrChart.values, cfg.mrChart.limits);
+    }
+
+    function renderAll() {
+      renderKpi();
+      renderIqc();
+      renderProducts();
+      renderSpc();
+      renderBatches();
+      renderOqc();
+      renderExc();
+      refreshScrollLists();
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const p = function (n) { return String(n).padStart(2, '0'); };
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      document.getElementById('live-clock').textContent = p(now.getHours()) + ':' + p(now.getMinutes()) + ':' + p(now.getSeconds());
+      document.getElementById('live-date').textContent = now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + ' ' + weekdays[now.getDay()];
+    }
+
+    document.getElementById('spc-tabs').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-spc-tab]');
+      if (!btn) return;
+      currentSpc = btn.getAttribute('data-spc-tab');
+      renderSpc();
+    });
+    document.getElementById('btn-refresh').addEventListener('click', function () {
+      renderAll();
+      updateClocks();
+    });
+    window.addEventListener('resize', function () {
+      clearTimeout(window.__dashboardResizeTimer);
+      window.__dashboardResizeTimer = setTimeout(refreshScrollLists, 180);
+    });
+
+    renderAll();
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    (function initPanelGlowParticles() {
+      const wraps = document.querySelectorAll('.panel-glow-particles');
+      wraps.forEach(function (wrap) {
+        const canvas = wrap.querySelector('canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let w = 0, h = 0;
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          w = canvas.width = Math.max(1, Math.floor(rect.width));
+          h = canvas.height = Math.max(1, Math.floor(rect.height));
+          const count = Math.max(14, Math.min(42, Math.floor((w * h) / 6500)));
+          particles = [];
+          for (let i = 0; i < count; i++) {
+            const isDash = Math.random() > 0.68;
+            particles.push({
+              x: Math.random() * w, y: Math.random() * h,
+              rx: isDash ? Math.random() * 0.7 + 0.5 : Math.random() * 1.1 + 0.35,
+              ry: isDash ? Math.random() * 3.2 + 2.2 : Math.random() * 1.1 + 0.35,
+              isDash: isDash, a: Math.random() * 0.5 + 0.22, ph: Math.random() * Math.PI * 2,
+              vx: (Math.random() - 0.5) * 0.05, vy: (Math.random() - 0.5) * 0.035
+            });
+          }
+        }
+        function draw(t) {
+          if (!w || !h) return;
+          ctx.clearRect(0, 0, w, h);
+          particles.forEach(function (p) {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < -4) p.x = w + 4;
+            if (p.x > w + 4) p.x = -4;
+            if (p.y < -4) p.y = h + 4;
+            if (p.y > h + 4) p.y = -4;
+            const blink = 0.55 + Math.sin(t * 1.6 + p.ph) * 0.38;
+            const alpha = Math.min(0.95, p.a * blink);
+            if (p.isDash) {
+              const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.ry * 2.8);
+              grd.addColorStop(0, 'rgba(235,255,255,' + (alpha * 0.95) + ')');
+              grd.addColorStop(0.35, 'rgba(0,242,255,' + (alpha * 0.75) + ')');
+              grd.addColorStop(1, 'rgba(0,242,255,0)');
+              ctx.fillStyle = grd;
+              ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.rx, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(220,255,255,' + (alpha * 0.92) + ')'; ctx.fill();
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.rx * 3.6, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(0,242,255,' + (alpha * 0.2) + ')'; ctx.fill();
+            }
+          });
+        }
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(wrap);
+        window.addEventListener('resize', resize);
+        resize();
+        (function loop(ts) { draw(ts * 0.001); requestAnimationFrame(loop); })(0);
+      });
+    })();
+
+    (function initAtmosphere() {
+      const starCanvas = document.getElementById('starfield');
+      const particleCanvas = document.getElementById('particles');
+      if (!starCanvas || !particleCanvas) return;
+      const starCtx = starCanvas.getContext('2d');
+      const particleCtx = particleCanvas.getContext('2d');
+      let stars = [], sparks = [], orbs = [];
+      let w = 0, h = 0;
+      function resize() {
+        w = starCanvas.width = particleCanvas.width = window.innerWidth;
+        h = starCanvas.height = particleCanvas.height = window.innerHeight;
+        stars = [];
+        for (let i = 0; i < Math.floor((w * h) / 5200); i++) {
+          const warm = Math.random();
+          stars.push({
+            x: Math.random() * w, y: Math.random() * h,
+            r: Math.random() * 1.8 + 0.2, a: Math.random() * 0.7 + 0.15,
+            tw: Math.random() * 0.035 + 0.008, ph: Math.random() * Math.PI * 2,
+            color: warm > 0.78 ? [176, 38, 255] : warm > 0.35 ? [180, 235, 255] : [255, 255, 255]
+          });
+        }
+        sparks = [];
+        for (let i = 0; i < Math.floor((w * h) / 28000) + 28; i++) {
+          sparks.push({
+            x: Math.random() * w, y: h * (0.45 + Math.random() * 0.55),
+            r: Math.random() * 2.4 + 0.6, vx: (Math.random() - 0.5) * 0.28,
+            vy: -Math.random() * 0.35 - 0.05, a: Math.random() * 0.45 + 0.2,
+            life: Math.random() * Math.PI * 2, hue: Math.random() > 0.75 ? 'violet' : 'cyan'
+          });
+        }
+        orbs = [
+          { x: w * 0.5, y: h * 0.92, rx: w * 0.34, ry: h * 0.18, hue: 'cyan', a: 0.16 },
+          { x: w * 0.68, y: h * 0.82, rx: w * 0.2, ry: h * 0.12, hue: 'violet', a: 0.1 },
+          { x: w * 0.28, y: h * 0.86, rx: w * 0.18, ry: h * 0.1, hue: 'cyan', a: 0.09 }
+        ];
+      }
+      function drawStars(t) {
+        starCtx.clearRect(0, 0, w, h);
+        stars.forEach(function (s) {
+          const glow = Math.max(0.05, Math.min(0.95, s.a + Math.sin(t * 2.2 + s.ph) * s.tw));
+          starCtx.beginPath(); starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          starCtx.fillStyle = 'rgba(' + s.color[0] + ',' + s.color[1] + ',' + s.color[2] + ',' + glow + ')';
+          starCtx.fill();
+        });
+      }
+      function drawParticles(t) {
+        particleCtx.clearRect(0, 0, w, h);
+        orbs.forEach(function (o, idx) {
+          const pulse = 0.85 + Math.sin(t * 0.7 + idx) * 0.15;
+          const grd = particleCtx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.rx * pulse);
+          if (o.hue === 'violet') {
+            grd.addColorStop(0, 'rgba(176,38,255,' + (o.a * pulse) + ')');
+            grd.addColorStop(0.45, 'rgba(120,40,220,' + (o.a * 0.35) + ')');
+          } else {
+            grd.addColorStop(0, 'rgba(0,242,255,' + (o.a * pulse) + ')');
+            grd.addColorStop(0.45, 'rgba(0,160,220,' + (o.a * 0.32) + ')');
+          }
+          grd.addColorStop(1, 'rgba(0,0,0,0)');
+          particleCtx.fillStyle = grd;
+          particleCtx.beginPath();
+          particleCtx.ellipse(o.x, o.y, o.rx * pulse, o.ry * pulse, 0, 0, Math.PI * 2);
+          particleCtx.fill();
+        });
+        sparks.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy; p.life += 0.02;
+          if (p.y < h * 0.35 || p.x < -20 || p.x > w + 20) {
+            p.x = Math.random() * w; p.y = h * (0.55 + Math.random() * 0.45);
+            p.vx = (Math.random() - 0.5) * 0.28; p.vy = -Math.random() * 0.35 - 0.05;
+          }
+          const blink = 0.35 + Math.abs(Math.sin(p.life)) * 0.65;
+          particleCtx.beginPath(); particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          particleCtx.fillStyle = p.hue === 'violet' ? 'rgba(176,38,255,' + (p.a * blink) + ')' : 'rgba(0,242,255,' + (p.a * blink) + ')';
+          particleCtx.fill();
+        });
+      }
+      function frame() {
+        const t = Date.now() * 0.001;
+        drawStars(t); drawParticles(t);
+        requestAnimationFrame(frame);
+      }
+      resize(); frame();
+      window.addEventListener('resize', resize);
+    })();
+  </script>
+</body>
+</html>
